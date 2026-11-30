@@ -53,6 +53,12 @@ function Note({ children }) { return <p className="growth-note">{children}</p>; 
 function Badge({ children }) { return <span className="growth-badge">{children}</span>; }
 function Table({ children, label }) { return <div className="growth-scroll" tabIndex={0} role="region" aria-label={label}><table className="growth-table">{children}</table></div>; }
 
+function ParentHeightSensitivity({ record }) {
+  const comparison = record.parentHeightSensitivity;
+  if (!comparison) return null;
+  return <section className="growth-card"><h2>Parental-height sensitivity</h2><Note>{comparison.note}</Note><Table label="Parental-height scenarios"><thead><tr><th scope="col">Mother’s height input</th><th scope="col">Boys’ family midpoint</th><th scope="col">Girls’ family midpoint</th></tr></thead><tbody>{comparison.rows.map(row => <tr key={row.motherHeight}><th scope="row">{row.label}</th><td>{heightLabel(row.boyMidpoint)}</td><td>{heightLabel(row.girlMidpoint)}</td></tr>)}</tbody></Table><Note>Only the family reference changes here. The BP calculations use the child’s height and bone age.</Note><a href={comparison.url} target="_blank" rel="noreferrer">Research on scoliosis and height loss ↗</a></section>;
+}
+
 function Overview({ record }) {
   return <>
     <section className="growth-card"><div className="growth-section-title"><div><span className="growth-eyebrow">THE CURRENT PICTURE</span><h2>What we know today</h2></div><Badge>Updated {record.updated}</Badge></div>
@@ -70,7 +76,7 @@ function Timeline({ record }) {
 }
 function Measurements({ record }) {
   return <><section className="growth-card"><h2>Measurements & bone age</h2><Note>There is only one exact dated home height in this record. Reconstructed heights do not establish a measured growth rate.</Note><GrowthCharts record={record} mode="history"/><Table label="Measurement history"><thead><tr>{['Date / age', 'Height', 'Bone age', 'Evidence', 'Context'].map(x => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{record.measurements.map(row => <tr key={row.date}><th scope="row">{row.date}<small>{row.age}</small></th><td>{heightLabel(row.height)}</td><td>{row.bone}</td><td><Badge>{row.kind}</Badge></td><td>{row.note}</td></tr>)}</tbody></Table></section>
-    <section className="growth-card"><h2>Family context</h2><Note>The parents’ measured heights determine the family midpoint. Extended-family heights provide context, not a replacement prediction formula.</Note><Table label="Family heights"><thead><tr><th scope="col">Family member</th><th scope="col">Height / context</th><th scope="col">Source and limits</th></tr></thead><tbody>{record.family.map(row => <tr key={row[0]}><th scope="row">{row[0]}</th><td>{row[1]}</td><td>{row[2]}</td></tr>)}</tbody></Table><p className="growth-formula">({record.person.father.height} + {record.person.mother.height} + 13) ÷ 2 = {midpoint(record.person.father.height, record.person.mother.height)} cm · family range {heightLabel(midpoint(record.person.father.height, record.person.mother.height) - 8.5)} to {heightLabel(midpoint(record.person.father.height, record.person.mother.height) + 8.5)}</p></section></>;
+    <section className="growth-card"><h2>Family context</h2><Note>The parents’ measured heights determine the family midpoint. Extended-family heights provide context, not a replacement prediction formula.</Note><Table label="Family heights"><thead><tr><th scope="col">Family member</th><th scope="col">Height / context</th><th scope="col">Source and limits</th></tr></thead><tbody>{record.family.map(row => <tr key={row[0]}><th scope="row">{row[0]}</th><td>{row[1]}</td><td>{row[2]}</td></tr>)}</tbody></Table><p className="growth-formula">({record.person.father.height} + {record.person.mother.height} + 13) ÷ 2 = {midpoint(record.person.father.height, record.person.mother.height)} cm · family range {heightLabel(midpoint(record.person.father.height, record.person.mother.height) - 8.5)} to {heightLabel(midpoint(record.person.father.height, record.person.mother.height) + 8.5)}</p></section><ParentHeightSensitivity record={record}/></>;
 }
 function Tests({ record }) {
   return <section className="growth-card"><span className="growth-eyebrow">ORIGINAL ASSESSMENT</span><h2>Tests & examinations</h2><Note>Units, dates and assay-specific reference intervals matter. Unconfirmed details stay unconfirmed; the dashboard does not diagnose CPP or adrenal conditions.</Note><Table label="Laboratory and examination results"><thead><tr>{['Test', 'Date / timing', 'Result', 'Unit', 'Context'].map(x => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{record.tests.map((row, i) => <tr key={`${row.test}-${i}`}><th scope="row">{row.test}</th><td>{row.date}<small>{row.time}</small></td><td className="growth-result">{row.result}</td><td>{row.unit}</td><td>{row.note}</td></tr>)}</tbody></Table></section>;
@@ -86,6 +92,22 @@ function Notes({ record }) {
   return <><section className="growth-card"><h2>Discussion & open questions</h2><Note>These notes preserve context. They do not replace the endocrinologist’s assessment or constitute a treatment plan.</Note>{record.discussion.map(item => <details className="growth-detail" key={item.title}><summary>{item.title}</summary><p>{item.text}</p>{item.url && <a href={item.url} target="_blank" rel="noreferrer">Read source ↗</a>}</details>)}</section>
     <section className="growth-card"><h2>Corrections kept on record</h2><ul className="growth-summary">{record.corrections.map(text => <li key={text}>{text}</li>)}</ul></section>
     <section className="growth-card"><h2>Sources</h2><ul className="growth-sources">{record.sources.map(source => <li key={source.id}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul></section></>;
+}
+
+function SiblingEstimates({ record }) {
+  const sibling = record.sibling;
+  if (!sibling) return <section className="growth-card"><p>No additional family measurements have been recorded.</p></section>;
+  const result = method => method.range ? `${heightLabel(method.range[0])} to ${heightLabel(method.range[1])}` : heightLabel(method.value);
+  return <>
+    <section className="growth-card"><span className="growth-eyebrow">FAMILY GROWTH CONTEXT</span><h2>{sibling.name} · measurements & estimates</h2><Note>{sibling.note}</Note>
+      <div className="growth-two"><article className="growth-inset"><h3>Current measurement</h3><dl className="growth-facts"><dt>Born</dt><dd>{sibling.birthLabel}</dd><dt>Measured</dt><dd>{sibling.heightDateLabel}</dd><dt>Age at measurement</dt><dd>{sibling.ageLabel}</dd><dt>Height</dt><dd>{heightLabel(sibling.latestHeight)}</dd></dl></article>
+      <article className="growth-inset"><h3>Bone age & development</h3><p>{sibling.boneAgeHistory}</p><p>{sibling.pubertyStatus}</p><Badge>Current bone age unknown</Badge></article></div>
+      <p className="growth-callout">{sibling.assumption}</p>
+    </section>
+    <section className="growth-card growth-sibling-estimates"><h2>Adult-height comparisons</h2><Table label="Family member height estimates"><thead><tr>{['Method', 'Result', 'Calculation', 'Interpretation'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{sibling.methods.map(method => <tr key={method.id}><th scope="row">{method.label}<small>{method.kind}</small></th><td className="growth-result">{result(method)}</td><td><code>{method.formula}</code></td><td>{method.description}</td></tr>)}</tbody></Table></section>
+    <section className="growth-card"><h2>If current bone age is different</h2><Note>{sibling.sensitivityNote}</Note><Table label="Family member bone-age sensitivity"><thead><tr><th scope="col">Assumed bone age</th><th scope="col">BP average</th><th scope="col">BP advanced</th></tr></thead><tbody>{sibling.sensitivity.map(row => <tr key={row.label}><th scope="row">{row.label}</th><td>{heightLabel(row.average)}</td><td>{heightLabel(row.advanced)}</td></tr>)}</tbody></Table><Note>{sibling.conclusion}</Note><ul className="growth-sources">{sibling.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul></section>
+    <ParentHeightSensitivity record={record}/>
+  </>;
 }
 
 export default function Growth({ record, configured, unavailable, expires }) {
@@ -104,18 +126,23 @@ export default function Growth({ record, configured, unavailable, expires }) {
     } catch { setNotice('The record is hidden. Close this tab; the server session could not be cleared.'); }
   }
   const content = loadedRecord && !locked ? loadedRecord : null;
-  const panels = { Overview, Timeline, Measurements, Tests, Predictions, Studies, Notes };
+  const panels = { Overview, Timeline, Measurements, Tests, Predictions, Studies, Notes, Sibling: SiblingEstimates };
   const Panel = panels[tab];
+  const viewTabs = tabs.map(name => ({ id: name, label: name }));
+  if (content?.sibling) viewTabs.push({ id: 'Sibling', label: content.sibling.name });
+  const isSibling = tab === 'Sibling' && content?.sibling;
+  const displayName = isSibling ? content.sibling.name : content?.person.name;
+  const displaySummary = isSibling ? content.sibling.summary : content?.summary;
   return <div className="personal-site growth-site">
     <Head><title>Growth | Private workspace</title><meta name="robots" content="noindex,nofollow,noarchive" key="robots"/><meta name="referrer" content="no-referrer"/></Head>
     <SiteHeader active="growth"/>
     <main className="growth-main">
       {!content ? <Unlock configured={configured} unavailable={unavailable}/> : <>
         <SessionExpiry expires={expires} onExpire={() => { setLoadedRecord(null); setLocked(true); window.location.replace('/growth'); }}/>
-        <header className="growth-heading"><div><span className="growth-eyebrow">PRIVATE WORKSPACE / FAMILY HEALTH</span><h1>{content.person.name}<span> · Growth</span></h1><p>His history. The evidence. A clearer picture over time.</p></div><div className="growth-actions"><a href="/api/growth-record" download>Download record</a><button onClick={async () => { try { await navigator.clipboard.writeText(content.summary.join('\n\n')); setNotice('Summary copied.'); } catch { setNotice('Copy unavailable. Use Download record.'); } }}>Copy summary</button><button onClick={lock}>Lock Growth</button></div></header>
+        <header className="growth-heading"><div><span className="growth-eyebrow">PRIVATE WORKSPACE / FAMILY HEALTH</span><h1>{displayName}<span> · Growth</span></h1><p>Measurements, history and estimates in one place.</p></div><div className="growth-actions"><a href="/api/growth-record" download>Download record</a><button onClick={async () => { try { await navigator.clipboard.writeText(displaySummary.join('\n\n')); setNotice('Summary copied.'); } catch { setNotice('Copy unavailable. Use Download record.'); } }}>Copy summary</button><button onClick={lock}>Lock Growth</button></div></header>
         {notice && <p role="status" className="growth-note">{notice}</p>}
-        <div className="growth-metrics"><article><span>Latest height</span><strong>{content.person.latestHeight}<small> cm</small></strong><p>{heightLabel(content.person.latestHeight).split(' · ')[1]} · {content.person.heightDate}</p><Badge>Home measurement</Badge></article><article><span>Bone age</span><strong className="growth-bone-value">{content.person.boneAge}</strong><p>{content.person.boneAgeDate}</p><Badge>Reported scan</Badge></article><article><span>Consultant’s estimate</span><strong>{content.methods.find(m => m.id === 'consultant')?.value}<small> cm</small></strong><p>{heightLabel(content.methods.find(m => m.id === 'consultant')?.value).split(' · ')[1]}</p><Badge>Letter · method unspecified</Badge></article><article><span>Family midpoint</span><strong>{midpoint(content.person.father.height, content.person.mother.height)}<small> cm</small></strong><p>{heightLabel(midpoint(content.person.father.height, content.person.mother.height)).split(' · ')[1]}</p><Badge>Family context</Badge></article></div>
-        <nav className="growth-tabs" aria-label="Growth sections">{tabs.map(name => <button key={name} aria-current={name === tab ? 'page' : undefined} onClick={() => setTab(name)}>{name}</button>)}</nav>
+        {!isSibling && <div className="growth-metrics"><article><span>Latest height</span><strong>{content.person.latestHeight}<small> cm</small></strong><p>{heightLabel(content.person.latestHeight).split(' · ')[1]} · {content.person.heightDate}</p><Badge>Home measurement</Badge></article><article><span>Bone age</span><strong className="growth-bone-value">{content.person.boneAge}</strong><p>{content.person.boneAgeDate}</p><Badge>Reported scan</Badge></article><article><span>Consultant’s estimate</span><strong>{content.methods.find(m => m.id === 'consultant')?.value}<small> cm</small></strong><p>{heightLabel(content.methods.find(m => m.id === 'consultant')?.value).split(' · ')[1]}</p><Badge>Letter · method unspecified</Badge></article><article><span>Family midpoint</span><strong>{midpoint(content.person.father.height, content.person.mother.height)}<small> cm</small></strong><p>{heightLabel(midpoint(content.person.father.height, content.person.mother.height)).split(' · ')[1]}</p><Badge>Family context</Badge></article></div>}
+        <nav className="growth-tabs" aria-label="Growth sections">{viewTabs.map(item => <button key={item.id} aria-current={item.id === tab ? 'page' : undefined} onClick={() => setTab(item.id)}>{item.label}</button>)}</nav>
         <div aria-live="polite"><Panel record={content}/></div>
         <p className="growth-footnote">Private family record · Last consolidated {content.updated} · Measurements, recollections and assumptions are labelled. No treatment decision is made by this dashboard.</p>
       </>}
