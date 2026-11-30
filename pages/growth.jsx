@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import SiteHeader from '../src/components/SiteHeader';
 import SiteFooter from '../src/components/SiteFooter';
+import FamilyGrowthSections, { FamilyGrowthMetrics } from '../src/components/FamilyGrowthSections';
 import { heightLabel, midpoint } from '../src/lib/growth.mjs';
 
 const GrowthCharts = dynamic(() => import('../src/components/GrowthCharts'), { ssr: false, loading: () => <p className="growth-note" role="status">Loading charts…</p> });
@@ -94,24 +95,9 @@ function Notes({ record }) {
     <section className="growth-card"><h2>Sources</h2><ul className="growth-sources">{record.sources.map(source => <li key={source.id}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul></section></>;
 }
 
-function SiblingEstimates({ record }) {
-  const sibling = record.sibling;
-  if (!sibling) return <section className="growth-card"><p>No additional family measurements have been recorded.</p></section>;
-  const result = method => method.range ? `${heightLabel(method.range[0])} to ${heightLabel(method.range[1])}` : heightLabel(method.value);
-  return <>
-    <section className="growth-card"><span className="growth-eyebrow">FAMILY GROWTH CONTEXT</span><h2>{sibling.name} · measurements & estimates</h2><Note>{sibling.note}</Note>
-      <div className="growth-two"><article className="growth-inset"><h3>Current measurement</h3><dl className="growth-facts"><dt>Born</dt><dd>{sibling.birthLabel}</dd><dt>Measured</dt><dd>{sibling.heightDateLabel}</dd><dt>Age at measurement</dt><dd>{sibling.ageLabel}</dd><dt>Height</dt><dd>{heightLabel(sibling.latestHeight)}</dd></dl></article>
-      <article className="growth-inset"><h3>Bone age & development</h3><p>{sibling.boneAgeHistory}</p><p>{sibling.pubertyStatus}</p><Badge>Current bone age unknown</Badge></article></div>
-      <p className="growth-callout">{sibling.assumption}</p>
-    </section>
-    <section className="growth-card growth-sibling-estimates"><h2>Adult-height comparisons</h2><Table label="Family member height estimates"><thead><tr>{['Method', 'Result', 'Calculation', 'Interpretation'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{sibling.methods.map(method => <tr key={method.id}><th scope="row">{method.label}<small>{method.kind}</small></th><td className="growth-result">{result(method)}</td><td><code>{method.formula}</code></td><td>{method.description}</td></tr>)}</tbody></Table></section>
-    <section className="growth-card"><h2>If current bone age is different</h2><Note>{sibling.sensitivityNote}</Note><Table label="Family member bone-age sensitivity"><thead><tr><th scope="col">Assumed bone age</th><th scope="col">BP average</th><th scope="col">BP advanced</th></tr></thead><tbody>{sibling.sensitivity.map(row => <tr key={row.label}><th scope="row">{row.label}</th><td>{heightLabel(row.average)}</td><td>{heightLabel(row.advanced)}</td></tr>)}</tbody></Table><Note>{sibling.conclusion}</Note><ul className="growth-sources">{sibling.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul></section>
-    <ParentHeightSensitivity record={record}/>
-  </>;
-}
-
 export default function Growth({ record, configured, unavailable, expires }) {
   const [tab, setTab] = useState('Overview');
+  const [profile, setProfile] = useState('primary');
   const [notice, setNotice] = useState('');
   // Expire the visible record as well as its server-side cookie. Do not retain
   // medical records in localStorage, sessionStorage or browser history state.
@@ -126,24 +112,29 @@ export default function Growth({ record, configured, unavailable, expires }) {
     } catch { setNotice('The record is hidden. Close this tab; the server session could not be cleared.'); }
   }
   const content = loadedRecord && !locked ? loadedRecord : null;
-  const panels = { Overview, Timeline, Measurements, Tests, Predictions, Studies, Notes, Sibling: SiblingEstimates };
-  const Panel = panels[tab];
-  const viewTabs = tabs.map(name => ({ id: name, label: name }));
-  if (content?.sibling) viewTabs.push({ id: 'Sibling', label: content.sibling.name });
-  const isSibling = tab === 'Sibling' && content?.sibling;
-  const displayName = isSibling ? content.sibling.name : content?.person.name;
-  const displaySummary = isSibling ? content.sibling.summary : content?.summary;
+  const panels = { Overview, Timeline, Measurements, Tests, Predictions, Studies, Notes };
+  const isSibling = profile === 'sibling' && Boolean(content?.sibling?.person);
+  const activeRecord = isSibling ? content.sibling : content;
+  const Panel = isSibling ? FamilyGrowthSections : panels[tab];
+  const displayName = activeRecord?.person.name;
+  const displaySummary = activeRecord?.summary;
+  function chooseProfile(next) { setProfile(next); setTab('Overview'); setNotice(''); }
   return <div className="personal-site growth-site">
     <Head><title>Growth | Private workspace</title><meta name="robots" content="noindex,nofollow,noarchive" key="robots"/><meta name="referrer" content="no-referrer"/></Head>
     <SiteHeader active="growth"/>
     <main className="growth-main">
       {!content ? <Unlock configured={configured} unavailable={unavailable}/> : <>
         <SessionExpiry expires={expires} onExpire={() => { setLoadedRecord(null); setLocked(true); window.location.replace('/growth'); }}/>
+        <nav className="growth-profiles" aria-label="Children">
+          <button aria-current={!isSibling ? 'page' : undefined} onClick={() => chooseProfile('primary')}>{content.person.name}</button>
+          {content.sibling?.person && <button aria-current={isSibling ? 'page' : undefined} onClick={() => chooseProfile('sibling')}>{content.sibling.person.name}</button>}
+        </nav>
         <header className="growth-heading"><div><span className="growth-eyebrow">PRIVATE WORKSPACE / FAMILY HEALTH</span><h1>{displayName}<span> · Growth</span></h1><p>Measurements, history and estimates in one place.</p></div><div className="growth-actions"><a href="/api/growth-record" download>Download record</a><button onClick={async () => { try { await navigator.clipboard.writeText(displaySummary.join('\n\n')); setNotice('Summary copied.'); } catch { setNotice('Copy unavailable. Use Download record.'); } }}>Copy summary</button><button onClick={lock}>Lock Growth</button></div></header>
         {notice && <p role="status" className="growth-note">{notice}</p>}
         {!isSibling && <div className="growth-metrics"><article><span>Latest height</span><strong>{content.person.latestHeight}<small> cm</small></strong><p>{heightLabel(content.person.latestHeight).split(' · ')[1]} · {content.person.heightDate}</p><Badge>Home measurement</Badge></article><article><span>Bone age</span><strong className="growth-bone-value">{content.person.boneAge}</strong><p>{content.person.boneAgeDate}</p><Badge>Reported scan</Badge></article><article><span>Consultant’s estimate</span><strong>{content.methods.find(m => m.id === 'consultant')?.value}<small> cm</small></strong><p>{heightLabel(content.methods.find(m => m.id === 'consultant')?.value).split(' · ')[1]}</p><Badge>Letter · method unspecified</Badge></article><article><span>Family midpoint</span><strong>{midpoint(content.person.father.height, content.person.mother.height)}<small> cm</small></strong><p>{heightLabel(midpoint(content.person.father.height, content.person.mother.height)).split(' · ')[1]}</p><Badge>Family context</Badge></article></div>}
-        <nav className="growth-tabs" aria-label="Growth sections">{viewTabs.map(item => <button key={item.id} aria-current={item.id === tab ? 'page' : undefined} onClick={() => setTab(item.id)}>{item.label}</button>)}</nav>
-        <div aria-live="polite"><Panel record={content}/></div>
+        {isSibling && <FamilyGrowthMetrics record={activeRecord}/>}
+        <nav className="growth-tabs" aria-label="Growth sections">{tabs.map(name => <button key={name} aria-current={name === tab ? 'page' : undefined} onClick={() => setTab(name)}>{name}</button>)}</nav>
+        <div aria-live="polite" key={profile}><Panel record={activeRecord} tab={tab}/></div>
         <p className="growth-footnote">Private family record · Last consolidated {content.updated} · Measurements, recollections and assumptions are labelled. No treatment decision is made by this dashboard.</p>
       </>}
     </main><SiteFooter/>

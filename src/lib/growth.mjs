@@ -18,8 +18,22 @@ export function ageAt(birth, date) {
   const next = new Date(Date.UTC(start.getUTCFullYear() + years + 1, start.getUTCMonth(), start.getUTCDate(), 12));
   return years + (end - last) / (next - last);
 }
-export function midpoint(father, mother) {
-  return (father + mother + 13) / 2;
+export function midpoint(father, mother, sex = 'male') {
+  return (father + mother + (sex === 'female' ? -13 : 13)) / 2;
+}
+export function historySeries(record) {
+  const rows = record.measurements.flatMap(measurement => {
+    const age = measurement.isoDate ? ageAt(record.person.birth, measurement.isoDate) : measurement.plotAge;
+    if (!Number.isFinite(age) || !Number.isFinite(measurement.height)) return [];
+    const measured = ['Home measurement', 'Clinic measurement'].includes(measurement.kind);
+    if (!measured && !['Reconstructed estimate', 'Letter / extrapolated height'].includes(measurement.kind)) return [];
+    return [{ age, [measured ? 'measured' : 'estimated']: measurement.height }];
+  });
+  const age = ageAt(record.person.birth, record.person.heightDate);
+  if (Number.isFinite(age) && Number.isFinite(record.person.latestHeight) && !rows.some(row => row.age === age && Number.isFinite(row.measured))) {
+    rows.push({ age, measured: record.person.latestHeight });
+  }
+  return rows.sort((a, b) => a.age - b.age);
 }
 export function methodSeries(record, selected) {
   // These are the explicitly assumed paths saved with the record. Never

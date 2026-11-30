@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { hashPassword, growthConfigured, correctGrowthPassword, createGrowthSession, validGrowthSession, growthMaxAge, growthCookie, growthAuthenticated, sameOrigin } from '../src/server/growth-auth.mjs';
 import { createSession, cookieName } from '../src/lib/master-auth.mjs';
 import { readGrowthRecord } from '../src/server/growth-record.mjs';
-import { imperial, heightLabel, midpoint, ageAt, methodSeries } from '../src/lib/growth.mjs';
+import { imperial, heightLabel, midpoint, ageAt, methodSeries, historySeries } from '../src/lib/growth.mjs';
 import sessionHandler from '../pages/api/growth-session.js';
 import recordHandler from '../pages/api/growth-record.js';
 
@@ -82,9 +82,22 @@ test('units and age arithmetic are stable; chart paths come from explicit record
   assert.equal(imperial(182.88), '6 ft 0 in');
   assert.equal(heightLabel(null), 'Not available');
   assert.equal(midpoint(180, 160), 176.5);
+  assert.equal(midpoint(180, 160, 'female'), 163.5);
   assert.equal(ageAt('2010-02-01', '2020-02-01'), 10);
   assert.equal(ageAt('2010-02-01', '2009-02-01'), null);
   const record = { projection: { ages: [10, 11] }, methods: [{ id: 'example', value: 180, path: [140, 144] }, { id: 'unavailable', value: null }] };
   assert.deepEqual(methodSeries(record, ['example']), [{ age: 10, example: 140 }, { age: 11, example: 144 }]);
   assert.deepEqual(methodSeries(record, []), [{ age: 10 }, { age: 11 }]);
+});
+
+test('measured growth history preserves observations and never invents missing heights', () => {
+  const person = { birth: '2010-02-01', heightDate: '2020-02-01', latestHeight: 140 };
+  const measurements = [
+    { isoDate: '2019-02-01', height: 135, kind: 'Home measurement' },
+    { plotAge: 8, height: 130, kind: 'Reconstructed estimate' },
+    { plotAge: 7, height: null, kind: 'Reported assessment' },
+    { isoDate: '2020-02-01', height: 140, kind: 'Clinic measurement' }
+  ];
+  assert.deepEqual(historySeries({ person, measurements }), [{ age: 8, estimated: 130 }, { age: 9, measured: 135 }, { age: 10, measured: 140 }]);
+  assert.deepEqual(historySeries({ person, measurements: [] }), [{ age: 10, measured: 140 }]);
 });
