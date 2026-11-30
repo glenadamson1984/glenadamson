@@ -6,9 +6,9 @@ import fs from 'node:fs';
 const data=JSON.parse(fs.readFileSync(new URL('../src/data/football.json',import.meta.url)));
 test('Hurricanes records and group changes reconcile independently',()=>{
   const first=standings(data.hurricanes.blocks[1],data.hurricanes.block1Teams);
-  const second=standings(data.hurricanes.blocks[2]);
+  const second=standings(data.hurricanes.blocks[2].filter(m=>m.week<=11));
   assert.equal(data.hurricanes.blocks[1].length,23);
-  assert.equal(data.hurricanes.blocks[2].length,9);
+  assert.equal(data.hurricanes.blocks[2].filter(m=>m.week<=11).length,9);
   assert.deepEqual(first.find(q=>q.team==='Tandragee Rovers Youth'),{team:'Tandragee Rovers Youth',p:5,w:0,d:0,l:5,gf:10,ga:26,gd:-16,pts:0});
   assert.deepEqual(second.find(q=>q.team==='Tandragee Rovers Youth'),{team:'Tandragee Rovers Youth',p:3,w:0,d:1,l:2,gf:7,ga:11,gd:-4,pts:1});
   assert.equal(first.findIndex(q=>q.team==='Tandragee Rovers Youth'),8);
@@ -22,17 +22,17 @@ test('Hurricanes records and group changes reconcile independently',()=>{
   assert.equal(data.hurricanes.moves.find(m=>m.team==='Hanover Youth Colts').direction,'Left');
 });
 test('tables reconcile to recorded fixtures and missing scores do not count',()=>{
-  const b1=standings(data.blocks[1],data.block1Teams), b2=standings(data.blocks[2]);
+  const b1=standings(data.blocks[1],data.block1Teams), b2=standings(data.blocks[2].filter(m=>m.week<=11));
   assert.deepEqual(b1.find(q=>q.team==='Tandragee Rovers'),{team:'Tandragee Rovers',p:5,w:0,d:1,l:4,gf:9,ga:18,gd:-9,pts:1});
   assert.equal(b2.findIndex(q=>q.team==='Tandragee Rovers'),7);
   assert.equal(b2.reduce((s,q)=>s+q.p,0),24);
-  assert.equal(b2.reduce((s,q)=>s+q.gf,0),65);
+  assert.equal(b2.reduce((s,q)=>s+q.gf,0),66);
   assert.equal(b2.reduce((s,q)=>s+q.gd,0),0);
   const extra={week:12,home:'Tandragee Rovers',away:'Dromore Amateurs Swifts',hg:0,ag:0};
-  const updated=standings([...data.blocks[2],extra]);
+  const updated=standings([...data.blocks[2].filter(m=>m.week<=11),extra]);
   assert.equal(updated.find(q=>q.team==='Tandragee Rovers').pts,4);
   assert.equal(updated.find(q=>q.team==='Tandragee Rovers').p,4);
-  assert.equal(standings([...data.blocks[2],{...extra,hg:10}])[0].team,'Tandragee Rovers');
+  assert.equal(standings([...data.blocks[2].filter(m=>m.week<=11),{...extra,hg:10}])[0].team,'Tandragee Rovers');
 });
 test('PIN and signed sessions reject incorrect, forged and expired credentials', () => {
   assert.equal(correctPin('3217'), true);

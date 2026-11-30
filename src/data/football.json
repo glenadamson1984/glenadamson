@@ -210,8 +210,9 @@
         "week": 11,
         "home": "Hanover Youth Colts",
         "away": "Armagh City Colts",
-        "hg": 2,
-        "ag": 1
+        "hg": 3,
+        "ag": 1,
+        "sourceRow": 293
       },
       {
         "week": 11,
@@ -233,6 +234,78 @@
         "away": "Tandragee Rovers",
         "hg": 3,
         "ag": 2
+      },
+      {
+        "week": 12,
+        "home": "Dromore Amateurs Swifts",
+        "away": "Annagh Youth Tigers",
+        "hg": 3,
+        "ag": 3,
+        "sourceRow": 286
+      },
+      {
+        "week": 12,
+        "home": "Armagh City Colts",
+        "away": "Hanover Youth Colts",
+        "hg": 1,
+        "ag": 3,
+        "sourceRow": 287
+      },
+      {
+        "week": 12,
+        "home": "Ridgeway Mill Youth Blues",
+        "away": "Rathfriland Youth",
+        "hg": 5,
+        "ag": 4,
+        "sourceRow": 288
+      },
+      {
+        "week": 12,
+        "home": "Bourneview Mill Minis",
+        "away": "Seagoe",
+        "hg": null,
+        "ag": null,
+        "sourceRow": 289
+      },
+      {
+        "week": 13,
+        "home": "Hanover Youth Colts",
+        "away": "Annagh Youth Tigers",
+        "hg": 2,
+        "ag": 1,
+        "sourceRow": 288
+      },
+      {
+        "week": 13,
+        "home": "St. Mary's Colts",
+        "away": "Tandragee Rovers",
+        "hg": 0,
+        "ag": 5,
+        "sourceRow": 289
+      },
+      {
+        "week": 13,
+        "home": "Dromore Amateurs Swifts",
+        "away": "Rathfriland Youth",
+        "hg": 6,
+        "ag": 5,
+        "sourceRow": 290
+      },
+      {
+        "week": 13,
+        "home": "Armagh City Colts",
+        "away": "Seagoe",
+        "hg": 2,
+        "ag": 1,
+        "sourceRow": 291
+      },
+      {
+        "week": 13,
+        "home": "Ridgeway Mill Youth Blues",
+        "away": "Bourneview Mill Minis",
+        "hg": 6,
+        "ag": 2,
+        "sourceRow": 292
       }
     ]
   },
@@ -297,7 +370,7 @@
     }
   ],
   "source": "https://docs.google.com/spreadsheets/d/1MGjpydnGUSzjm-43za-KF37gaiNMngYIMvjBk_LyQ4o/edit",
-  "updated": "20 November 2026",
+  "updated": "30 November 2026",
   "hurricanes": {
     "blocks": {
       "1": [
@@ -526,6 +599,54 @@
           "away": "Tandragee Rovers Youth",
           "hg": 4,
           "ag": 3
+        },
+        {
+          "week": 12,
+          "home": "Markethill Swifts Colts",
+          "away": "Lurgan Celtic White",
+          "hg": 3,
+          "ag": 2,
+          "sourceRow": 294
+        },
+        {
+          "week": 12,
+          "home": "Tandragee Rovers Youth",
+          "away": "Craigavon City Colts",
+          "hg": 5,
+          "ag": 8,
+          "sourceRow": 295
+        },
+        {
+          "week": 13,
+          "home": "Dromore Amateurs Colts",
+          "away": "Markethill Swifts Colts",
+          "hg": 3,
+          "ag": 1,
+          "sourceRow": 296
+        },
+        {
+          "week": 13,
+          "home": "Rathfriland Colts",
+          "away": "Tandragee Rovers Youth",
+          "hg": 5,
+          "ag": 0,
+          "sourceRow": 297
+        },
+        {
+          "week": 13,
+          "home": "Lurgan Celtic White",
+          "away": "Ambassadors Bears",
+          "hg": null,
+          "ag": null,
+          "sourceRow": 298
+        },
+        {
+          "week": 13,
+          "home": "Craigavon City Colts",
+          "away": "Banbridge Rangers",
+          "hg": 6,
+          "ag": 2,
+          "sourceRow": 299
         }
       ]
     },
@@ -638,7 +759,14 @@
     },
     "cancelled": {
       "1": [],
-      "2": []
+      "2": [
+        {
+          "week": 12,
+          "home": "Rathfriland Colts",
+          "away": "Dromore Amateurs Colts",
+          "sourceRow": 293
+        }
+      ]
     }
   },
   "moves": [
@@ -1034,6 +1162,62 @@
             "hg": 4,
             "ag": 3,
             "sourceRow": 283
+          },
+          {
+            "week": 12,
+            "home": "Hanover Youth",
+            "away": "Caledon Rovers 2017",
+            "hg": 2,
+            "ag": 2,
+            "sourceRow": 274
+          },
+          {
+            "week": 12,
+            "home": "St. Mary's",
+            "away": "Armagh City Eagles",
+            "hg": 8,
+            "ag": 3,
+            "sourceRow": 275
+          },
+          {
+            "week": 12,
+            "home": "Armagh City 2017",
+            "away": "Glenavon Aces 2017",
+            "hg": 7,
+            "ag": 2,
+            "sourceRow": 276
+          },
+          {
+            "week": 13,
+            "home": "Dromore Amateurs",
+            "away": "Hanover Youth",
+            "hg": 1,
+            "ag": 1,
+            "sourceRow": 275
+          },
+          {
+            "week": 13,
+            "home": "Loughgall Youth 2017",
+            "away": "St. Mary's",
+            "hg": 2,
+            "ag": 3,
+            "sourceRow": 276
+          },
+          {
+            "week": 13,
+            "home": "Caledon Rovers 2017",
+            "away": "Armagh City 2017",
+            "hg": 3,
+            "ag": 5,
+            "sourceRow": 277
+          },
+          {
+            "week": 13,
+            "home": "Armagh City Eagles",
+            "away": "Glenavon Aces 2017",
+            "hg": 0,
+            "ag": 6,
+            "sourceRow": 278
           }
         ]
       },
@@ -1318,6 +1502,54 @@
             "hg": 6,
             "ag": 2,
             "sourceRow": 289
+          },
+          {
+            "week": 12,
+            "home": "Lurgan Celtic Green",
+            "away": "Lurgan Town Vapors",
+            "hg": null,
+            "ag": null,
+            "sourceRow": 280
+          },
+          {
+            "week": 12,
+            "home": "Craigavon City",
+            "away": "Annagh Youth Lions",
+            "hg": 0,
+            "ag": 1,
+            "sourceRow": 281
+          },
+          {
+            "week": 12,
+            "home": "Ridgeway Mill Youth",
+            "away": "TTBS Juniors",
+            "hg": 2,
+            "ag": 1,
+            "sourceRow": 282
+          },
+          {
+            "week": 13,
+            "home": "Craigavon City",
+            "away": "Lurgan Town Vapors",
+            "hg": 4,
+            "ag": 2,
+            "sourceRow": 282
+          },
+          {
+            "week": 13,
+            "home": "TTBS Juniors",
+            "away": "Lurgan Celtic Green",
+            "hg": null,
+            "ag": null,
+            "sourceRow": 283
+          },
+          {
+            "week": 13,
+            "home": "Ridgeway Mill Youth",
+            "away": "Markethill Swifts",
+            "hg": 4,
+            "ag": 1,
+            "sourceRow": 284
           }
         ]
       },
@@ -1374,7 +1606,9 @@
     "2": [
       9,
       10,
-      11
+      11,
+      12,
+      13
     ]
   },
   "sourceNotes": [
