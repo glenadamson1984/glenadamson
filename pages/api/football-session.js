@@ -1,4 +1,4 @@
-import { cookieName, maxAge, correctPin, createSession } from '../../src/lib/football-auth.mjs';
+import { cookieName, maxAge, correctPin, createSession, configured } from '../../src/lib/football-auth.mjs';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -13,6 +13,7 @@ export default async function handler(req, res) {
     res.setHeader('Set-Cookie', `${cookieName}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`);
     return res.status(200).json({ ok: true });
   }
+  if(!configured())return res.status(503).json({error:'Football access is temporarily unavailable.'});
   if (!correctPin(req.body?.pin)) {
     await new Promise(resolve => setTimeout(resolve, 750));
     return res.status(401).json({ error: 'Incorrect PIN. Please try again.' });

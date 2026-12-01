@@ -11,6 +11,7 @@
     "test:salon-demo": "node --test demos/salon-demo/tests/daybook.test.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "next": "16.4.6",
     "papaparse": "^5.4.1",
     "react": "19.3.1",

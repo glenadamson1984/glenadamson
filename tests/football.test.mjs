@@ -1,3 +1,4 @@
+process.env.FOOTBALL_SESSION_SECRET='test-only-football-secret-12345678901234567890';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { correctPin, createSession, validSession, maxAge } from '../src/lib/football-auth.mjs';
@@ -35,7 +36,7 @@ test('tables reconcile to recorded fixtures and missing scores do not count',()=
   assert.equal(standings([...data.blocks[2].filter(m=>m.week<=11),{...extra,hg:10}])[0].team,'Tandragee Rovers');
 });
 test('PIN and signed sessions reject incorrect, forged and expired credentials', () => {
-  assert.equal(correctPin('3217'), true);
+  assert.equal(correctPin('2016'), true);
   for (const pin of ['1234', '', null, 3217, 'éééé']) assert.equal(correctPin(pin), false);
   const now = Date.now(), session = createSession(now);
   assert.equal(validSession(session, now), true);

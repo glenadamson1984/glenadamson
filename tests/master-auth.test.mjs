@@ -1,3 +1,4 @@
+process.env.FOOTBALL_SESSION_SECRET='test-only-football-secret-12345678901234567890';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createSession,validSession,correctPin} from '../src/lib/master-auth.mjs';
 import {createSession as footballSession,validSession as validFootball} from '../src/lib/football-auth.mjs';
