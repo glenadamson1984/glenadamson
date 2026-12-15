@@ -19,12 +19,24 @@ export const LEAGUES = [
 export function leagueData(data,id) {
   return id==='green'?data:id==='yellow'?data.hurricanes:data.leagues[id];
 }
+// Keep source scores unchanged on disk. Explicit owner estimates are a separate
+// display layer, used only while BOTH source scores remain missing.
+export function withResultAssumptions(source){
+ const data=structuredClone(source);
+ for(const estimate of data.resultAssumptions||[]){
+  const league=leagueData(data,estimate.league);
+  const match=league?.blocks?.[estimate.block]?.find(m=>m.week===estimate.week&&m.home===estimate.home&&m.away===estimate.away);
+  if(!match||match.hg!==null||match.ag!==null||!Number.isInteger(estimate.hg)||!Number.isInteger(estimate.ag)||estimate.hg<0||estimate.ag<0)continue;
+  Object.assign(match,{sourceHg:match.hg,sourceAg:match.ag,hg:estimate.hg,ag:estimate.ag,assumed:true,assumptionNote:estimate.note});
+ }
+ return data;
+}
 export function leagueTeams(data,block) {
   return data.teamsByBlock?.[block] || (block===1?data.block1Teams:[]) || [];
 }
 export function scoreCoverage(data,block) {
   const fixtures=data.blocks[block] || [];
-  const scored=fixtures.filter(m=>Number.isFinite(m.hg)&&Number.isFinite(m.ag)).length;
+  const scored=fixtures.filter(m=>!m.assumed&&Number.isFinite(m.hg)&&Number.isFinite(m.ag)).length;
   return {listed:fixtures.length,scored,missing:fixtures.length-scored,cancelled:(data.cancelled?.[block]||[]).length};
 }
 // Membership comes from fixture listings, including cancelled matches, not bye notes.
