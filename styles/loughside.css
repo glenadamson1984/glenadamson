@@ -1,0 +1,39 @@
+.ls-ad, .ls-world { --paper:#fff1cd; --peach:#ffbf73; --moon:#a6e5d4; color:var(--paper); text-align:left }
+.ls-ad { display:grid; grid-template-columns:1.04fr 1fr; align-items:center; background:#103a43; border:1px solid #40717a; border-radius:18px; overflow:hidden; margin-block:28px 56px; text-decoration:none; transition:border-color .2s }
+.ls-ad:hover, .ls-ad:focus-visible {border-color:var(--peach)}
+.ls-ad img {width:100%;height:100%;min-height:290px;object-fit:cover;object-position:70% 50%;display:block}
+.ls-ad > div {padding:clamp(23px,3vw,48px)}
+.ls-world .ls-label, .ls-ad .ls-label {display:block;font:700 13px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.095em;color:var(--peach)}
+.ls-ad h2 {font:700 clamp(29px,3.3vw,49px)/1.07 Georgia,serif;letter-spacing:-.032em;color:var(--paper);margin:14px 0}
+.ls-ad p, .ls-world p {font:400 17px/1.65 Inter,Arial,sans-serif;letter-spacing:normal;color:#e3efeb;margin:0}
+.ls-ad strong {display:block;margin-top:18px;color:var(--moon);font-size:15px}
+.ls-world {margin:32px auto 80px}
+.ls-world .ls-hero {background:linear-gradient(90deg,#081f2fee 0%,#09263ad1 31%,transparent 80%),url('/loughside/shore.webp') center / cover;border-radius:20px;overflow:hidden;padding:clamp(34px,6vw,88px) clamp(22px,5vw,76px);display:flex;align-items:center;min-height:490px}
+.ls-hero > div {max-width:525px}
+.ls-world h1, .ls-world h2 {font:700 clamp(38px,4.2vw,62px)/1.01 Georgia,serif;color:var(--paper);letter-spacing:-.04em;margin:15px 0 20px}
+.ls-world h1 {font-size:clamp(60px,7vw,100px);line-height:.96;text-shadow:0 3px #122c39}
+.ls-hero p {text-wrap:pretty;max-width:440px;color:white;text-shadow:0 1px 5px #06141c}
+.ls-world a:focus-visible,.ls-ad:focus-visible {outline:3px solid var(--peach);outline-offset:5px}
+.ls-world .ls-button {display:inline-flex;align-items:center;gap:14px;border-radius:7px;background:var(--peach);color:#152f39;padding:15px 20px;font:bold 16px/1.25 Inter,Arial,sans-serif;text-decoration:none;margin-top:26px}
+.ls-world .ls-button:hover {background:var(--paper)}
+.ls-world .ls-platforms {display:flex;gap:22px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #ffffff36;padding:23px 0;color:var(--moon);font-size:15px;font-weight:600}
+.ls-world .ls-story {display:grid;grid-template-columns: .88fr 1.12fr;gap:5%;align-items:center;margin:72px 0;scroll-margin-top:110px}
+.ls-story video {width:100%;height:auto;display:block;border-radius:12px;background:#10292e}
+.ls-world .ls-story p+p {margin-top:14px}
+.ls-world .ls-grid {display:grid;grid-template-columns:1fr 1fr;gap:32px 22px;margin-top:32px}
+.ls-grid figure {margin:0}
+.ls-grid a,.ls-grid img {display:block;width:100%;height:auto;border-radius:10px}
+.ls-grid a:hover {outline:2px solid var(--moon)}
+.ls-grid figcaption {color:#dcddd6;font-size:15px;line-height:1.6;margin-top:12px}
+.ls-world .ls-end {margin-top:50px;border-top:1px solid #ffffff36;padding-top:24px;font-size:15px;color:#c5cfcd}
+.ls-world .ls-end a {color:var(--moon);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:800px){
+.ls-ad,.ls-world .ls-story,.ls-world .ls-grid{grid-template-columns:1fr}
+.ls-ad img{min-height:0;aspect-ratio:2/1}
+.ls-world .ls-story {gap:24px;margin:42px 0}
+.ls-world .ls-hero {padding-top:210px;min-height:0;background:linear-gradient(0deg,#0b3040 0%,#0b3040 53%,transparent 84%),url('/loughside/shore.webp') 66% top / auto 60% no-repeat,#0b3040}
+.ls-world .ls-platforms {gap:10px;flex-direction:column}
+.ls-world h1{font-size:clamp(42px,11vw,70px)}
+.ls-world p,.ls-ad p{font-size:16px}
+.ls-world .ls-label,.ls-ad .ls-label{font-size:12px}
+}

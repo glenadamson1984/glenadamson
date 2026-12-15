@@ -3,6 +3,7 @@ import "../styles/personal.css";
 import "../styles/tennis.css";
 import "../styles/products.css";
 import "../styles/growth.css";
+import "../styles/loughside.css";
 import Head from 'next/head';
 import SiteSEO from '../src/components/SiteSEO';
 export default function App({ Component, pageProps }) {
