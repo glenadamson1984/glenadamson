@@ -1,7 +1,17 @@
+import { useRef } from 'react';
 import SiteHeader from '../src/components/SiteHeader';
 import SiteFooter from '../src/components/SiteFooter';
 
 export default function Loughside() {
+  const viewer = useRef(null);
+  function openImage(event) {
+    const thumbnail = event.currentTarget.querySelector('img');
+    const preview = viewer.current.querySelector('img');
+    preview.src = thumbnail.src;
+    preview.alt = thumbnail.alt;
+    viewer.current.showModal();
+  }
+
   return <div className="personal-site">
     <a className="skip-link" href="#main">Skip to content</a>
     <SiteHeader active="portfolio"/>
@@ -25,10 +35,14 @@ export default function Loughside() {
   <section><span className="ls-label">Screenshots · Work in progress</span>
     <h2>Life on the lough</h2>
     <p>I’m building Last Stop, Loughside in Godot and GDScript through Modern Software. I wanted the Northern Ireland I know to come through in the islanders’ humour, the bread on the table and the stories people tell about Finn McCool.</p>
-    <div className="ls-grid"><figure><a href="/loughside/kitchen.webp"><img src="/loughside/kitchen.webp" width="960" height="540" loading="lazy" alt="A wax-sealed letter on Grandad’s kitchen table"/></a><figcaption>Unlock the cottage and find the letter Grandad left for you.</figcaption></figure>
-<figure><a href="/loughside/bakery.webp"><img src="/loughside/bakery.webp" width="960" height="540" loading="lazy" alt="Bakers and two delivery vans outside the island bakery"/></a><figcaption>Grow a cottage bread round into a bakery with five staff and two vans.</figcaption></figure>
-<figure><a href="/loughside/hills.webp"><img src="/loughside/hills.webp" width="960" height="540" loading="lazy" alt="Etta beside her red canvas tent on the mountain trail"/></a><figcaption>Join Etta in the hills to investigate a footprint far too big for a walking boot.</figcaption></figure>
-<figure><a href="/loughside/stones.webp"><img src="/loughside/stones.webp" width="960" height="540" loading="lazy" alt="Hexagonal basalt columns on the coast of Beacon Island"/></a><figcaption>Search the Giant’s Steps for a clue to a mystery that began on the ferry in 1974.</figcaption></figure></div>
+    <div className="ls-grid"><figure><button type="button" aria-haspopup="dialog" onClick={openImage}><img src="/loughside/kitchen.webp" width="960" height="540" loading="lazy" alt="A wax-sealed letter on Grandad’s kitchen table"/></button><figcaption>Unlock the cottage and find the letter Grandad left for you.</figcaption></figure>
+<figure><button type="button" aria-haspopup="dialog" onClick={openImage}><img src="/loughside/bakery.webp" width="960" height="540" loading="lazy" alt="Bakers and two delivery vans outside the island bakery"/></button><figcaption>Grow a cottage bread round into a bakery with five staff and two vans.</figcaption></figure>
+<figure><button type="button" aria-haspopup="dialog" onClick={openImage}><img src="/loughside/hills.webp" width="960" height="540" loading="lazy" alt="Etta beside her red canvas tent on the mountain trail"/></button><figcaption>Join Etta in the hills to investigate a footprint far too big for a walking boot.</figcaption></figure>
+<figure><button type="button" aria-haspopup="dialog" onClick={openImage}><img src="/loughside/stones.webp" width="960" height="540" loading="lazy" alt="Hexagonal basalt columns on the coast of Beacon Island"/></button><figcaption>Search the Giant’s Steps for a clue to a mystery that began on the ferry in 1974.</figcaption></figure></div>
+    <dialog className="ls-viewer" aria-label="Game screenshot" ref={viewer} onClick={event => { if (event.target === event.currentTarget) viewer.current.close(); }}>
+      <form method="dialog"><button type="submit">Close ×</button></form>
+      <img alt="" />
+    </dialog>
   </section>
   <p className="ls-end">Developed by <a href="https://www.modern-software.co.uk/last-stop-loughside">Modern Software</a> in Northern Ireland. We’re aiming for a 2027 release. The exact date and price will follow.</p>
 </article>

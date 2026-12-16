@@ -22,8 +22,8 @@
 .ls-world .ls-story p+p {margin-top:14px}
 .ls-world .ls-grid {display:grid;grid-template-columns:1fr 1fr;gap:32px 22px;margin-top:32px}
 .ls-grid figure {margin:0}
-.ls-grid a,.ls-grid img {display:block;width:100%;height:auto;border-radius:10px}
-.ls-grid a:hover {outline:2px solid var(--moon)}
+.ls-grid button,.ls-grid img {display:block;width:100%;height:auto;border-radius:10px}
+.ls-grid button:hover {outline:2px solid var(--moon)}
 .ls-grid figcaption {color:#dcddd6;font-size:15px;line-height:1.6;margin-top:12px}
 .ls-world .ls-end {margin-top:50px;border-top:1px solid #ffffff36;padding-top:24px;font-size:15px;color:#c5cfcd}
 .ls-world .ls-end a {color:var(--moon);text-decoration:underline;text-underline-offset:4px}
@@ -37,3 +37,12 @@
 .ls-world p,.ls-ad p{font-size:16px}
 .ls-world .ls-label,.ls-ad .ls-label{font-size:12px}
 }
+
+.ls-grid button {padding:0;border:0;background:transparent;cursor:zoom-in}
+.ls-grid button:focus-visible,.ls-viewer button:focus-visible {outline:3px solid var(--moon);outline-offset:3px}
+html:has(.ls-viewer[open]) {overflow:hidden}
+.ls-viewer {margin:auto;padding:8px;border:0;background:transparent;max-width:98vw;max-height:98dvh}
+.ls-viewer::backdrop {background:rgba(4,13,22,.94)}
+.ls-viewer form {display:flex;justify-content:flex-end;margin:0 0 10px}
+.ls-viewer button {min-height:44px;padding:0 18px;font:inherit;font-weight:700;background:#fff2cf;color:#13242d;border:0;border-radius:24px;cursor:pointer}
+.ls-viewer img {display:block;width:auto;height:auto;max-width:92vw;max-height:calc(96dvh - 76px);border-radius:8px}
