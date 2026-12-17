@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import SiteHeader from '../src/components/SiteHeader';
 import SiteFooter from '../src/components/SiteFooter';
 import FamilyGrowthSections, { FamilyGrowthMetrics } from '../src/components/FamilyGrowthSections';
+import BoneAgeScenarios from '../src/components/BoneAgeScenarios';
 import { heightLabel, midpoint } from '../src/lib/growth.mjs';
 
 const GrowthCharts = dynamic(() => import('../src/components/GrowthCharts'), { ssr: false, loading: () => <p className="growth-note" role="status">Loading charts…</p> });
@@ -73,7 +74,7 @@ function Overview({ record }) {
   </>;
 }
 function Timeline({ record }) {
-  return <section className="growth-card"><h2>The story so far</h2><Note>Approximate dates are preserved as approximate. A scheduled dose is not an administered dose.</Note><ol className="growth-timeline">{record.timeline.map(item => <li key={item.title}><div className="growth-date">{item.date}</div><div><Badge>{item.status}</Badge><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ol></section>;
+  return <section className="growth-card"><h2>The story so far</h2><Note>Dates marked approximate reflect family recollection. Only doses recorded as given count towards treatment.</Note><ol className="growth-timeline">{record.timeline.map(item => <li key={item.title}><div className="growth-date">{item.date}</div><div><Badge>{item.status}</Badge><h3>{item.title}</h3><p>{item.text}</p>{item.url && <a href={item.url} target="_blank" rel="noreferrer">Consultant profile ↗</a>}</div></li>)}</ol></section>;
 }
 function Measurements({ record }) {
   return <><section className="growth-card"><h2>Measurements & bone age</h2><Note>There is only one exact dated home height in this record. Reconstructed heights do not establish a measured growth rate.</Note><GrowthCharts record={record} mode="history"/><Table label="Measurement history"><thead><tr>{['Date / age', 'Height', 'Bone age', 'Evidence', 'Context'].map(x => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{record.measurements.map(row => <tr key={row.date}><th scope="row">{row.date}<small>{row.age}</small></th><td>{heightLabel(row.height)}</td><td>{row.bone}</td><td><Badge>{row.kind}</Badge></td><td>{row.note}</td></tr>)}</tbody></Table></section>
@@ -83,7 +84,10 @@ function Tests({ record }) {
   return <section className="growth-card"><span className="growth-eyebrow">ORIGINAL ASSESSMENT</span><h2>Tests & examinations</h2><Note>Units, dates and assay-specific reference intervals matter. Unconfirmed details stay unconfirmed; the dashboard does not diagnose CPP or adrenal conditions.</Note><Table label="Laboratory and examination results"><thead><tr>{['Test', 'Date / timing', 'Result', 'Unit', 'Context'].map(x => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{record.tests.map((row, i) => <tr key={`${row.test}-${i}`}><th scope="row">{row.test}</th><td>{row.date}<small>{row.time}</small></td><td className="growth-result">{row.result}</td><td>{row.unit}</td><td>{row.note}</td></tr>)}</tbody></Table></section>;
 }
 function Predictions({ record }) {
-  return <><section className="growth-card"><span className="growth-eyebrow">COMPARISONS, NOT CERTAINTIES</span><h2>Adult-height estimates</h2><p>Different methods answer different questions. The spread between them is not a confidence interval; several rows reuse the same calculation.</p><GrowthCharts record={record} mode="predictions"/></section>
+  return <><section className="growth-card"><span className="growth-eyebrow">HEIGHT COMPARISONS</span><h2>Adult-height estimates</h2><p>Several methods use the same inputs. The spread between estimates gives no measure of their accuracy.</p>
+    {record.boneScenarios && <a href="#bone-age-scenarios">Jump to the {record.boneScenarios.review} bone-age scenarios ↓</a>}
+    <GrowthCharts record={record} mode="predictions"/></section>
+    {record.boneScenarios && <BoneAgeScenarios scenario={record.boneScenarios}/>}
     <section className="growth-card"><h2>How each number was obtained</h2><Table label="Prediction methods and assumptions"><thead><tr>{['Method', 'Result', 'Calculation', 'Interpretation'].map(x => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{record.methods.map(method => <tr key={method.id}><th scope="row">{method.label}<small>{method.kind}</small></th><td className="growth-result">{heightLabel(method.value)}</td><td><code>{method.formula}</code></td><td>{method.description}</td></tr>)}</tbody></Table></section></>;
 }
 function Studies({ record }) {

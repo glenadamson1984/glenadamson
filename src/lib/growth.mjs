@@ -8,6 +8,26 @@ export function imperial(cm) {
 export function heightLabel(cm) {
   return Number.isFinite(cm) ? `${Number(cm.toFixed(1))} cm · ${imperial(cm)}` : 'Not available';
 }
+
+// Interpolate the fraction of adult height attained, before dividing height by it.
+// Both the historical reference rows and the measurement come from the snapshot.
+export function boneAgeScenarios({ height, boneMonths, chronologicalMonths, advance, table }, gain) {
+  const projected = height + gain;
+  return advance.map(months => {
+    const age = boneMonths + months;
+    const offset = (age - table.startMonths) / table.stepMonths;
+    function estimate(values) {
+      if (offset < 0 || offset > values.length - 1) throw new RangeError('Bone age outside supplied reference rows');
+      const lower = Math.floor(offset);
+      const percentage = values[lower] + (offset - lower) * (values[Math.ceil(offset)] - values[lower]);
+      return projected * 100 / percentage;
+    }
+    return {
+      months, age, lead: age - (chronologicalMonths + 12),
+      average: estimate(table.average), advanced: estimate(table.advanced)
+    };
+  });
+}
 export function ageAt(birth, date) {
   const start = new Date(`${birth}T12:00:00Z`);
   const end = new Date(`${date}T12:00:00Z`);

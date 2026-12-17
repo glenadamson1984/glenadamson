@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { hashPassword, growthConfigured, correctGrowthPassword, createGrowthSession, validGrowthSession, growthMaxAge, growthCookie, growthAuthenticated, sameOrigin } from '../src/server/growth-auth.mjs';
 import { createSession, cookieName } from '../src/lib/master-auth.mjs';
 import { readGrowthRecord } from '../src/server/growth-record.mjs';
-import { imperial, heightLabel, midpoint, ageAt, methodSeries, historySeries } from '../src/lib/growth.mjs';
+import { imperial, heightLabel, midpoint, ageAt, methodSeries, historySeries, boneAgeScenarios } from '../src/lib/growth.mjs';
 import sessionHandler from '../pages/api/growth-session.js';
 import recordHandler from '../pages/api/growth-record.js';
 
@@ -51,6 +52,9 @@ test('both sessions are required before any health record is parsed or returned'
   process.env.GROWTH_RECORD_JSON = JSON.stringify(fake);
   const cookies = { [cookieName]: createSession(), [growthCookie]: createGrowthSession() };
   assert.deepEqual(readGrowthRecord({ cookies }), fake);
+  process.env.GROWTH_RECORD_JSON = JSON.stringify({encoding: 'gzip-base64', data: gzipSync(JSON.stringify(fake)).toString('base64')});
+  assert.deepEqual(readGrowthRecord({ cookies }), fake);
+  assert.throws(() => readGrowthRecord({ cookies: { [cookieName]: createSession() } }), /Private access required/);
   const res = response(); recordHandler({ method: 'GET', cookies }, res);
   assert.equal(res.code, 200); assert.deepEqual(res.data, fake);
   assert.match(res.headers['Content-Disposition'], /attachment/);
@@ -90,6 +94,18 @@ test('units and age arithmetic are stable; chart paths come from explicit record
   assert.deepEqual(methodSeries(record, []), [{ age: 10 }, { age: 11 }]);
 });
 
+test('scenario comparisons interpolate percentages at a fixed future height without extrapolation', () => {
+  const input = { height: 140, boneMonths: 120, chronologicalMonths: 100, advance: [0,2,6],
+    table: {startMonths: 120, stepMonths: 3, average: [80,83,86], advanced:[78,81,84]} };
+  const values = boneAgeScenarios(input, 4);
+  assert.deepEqual(values.map(x => x.lead), [8,10,14]);
+  assert.equal(values[0].average,180);
+  assert.equal(values[1].average,14400/82);
+  assert.equal(values[1].advanced,180);
+  assert.equal(values[2].advanced,14400/84);
+  assert.equal(boneAgeScenarios(input, 6)[0].average,182.5);
+  assert.throws(() => boneAgeScenarios({...input,advance:[7]},4), RangeError);
+});
 test('measured growth history preserves observations and never invents missing heights', () => {
   const person = { birth: '2010-02-01', heightDate: '2020-02-01', latestHeight: 140 };
   const measurements = [

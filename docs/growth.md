@@ -41,6 +41,14 @@ The version-1 structure contains `person`, `summary`, `treatment`, `measurements
 may carry `plotAge`; an estimate must never be changed to measured without a
 source. Method rows include a classification, formula and limitations.
 
+Larger snapshots can be stored in the same secret as a JSON envelope. Use
+Node's `gzipSync` from `node:zlib` in a private script to produce the value
+`JSON.stringify({encoding: 'gzip-base64', data: gzipSync(Buffer.from(JSON.stringify(record), 'utf8')).toString('base64')})`.
+The server accepts either representation after authentication and limits the
+decompressed record to 1 MiB. Compression offers no confidentiality. Protect
+the encoded value as carefully as the original. Keep the private source JSON
+and verify the authenticated export against it after deployment.
+
 ## Chart interpretation
 
 Adult endpoints, family references and cohort comparisons are distinct.
@@ -48,6 +56,12 @@ Future annual heights are explicitly supplied illustrative paths, not generated
 from an adult-height formula. No probability band, guaranteed growth spurt,
 treatment-effect estimate or finishing age is inferred by the code. The clinical
 record and medical decisions remain with the family and their endocrinologist.
+
+The optional `boneScenarios` panel compares four assumptions for skeletal
+maturation over one year at a shared height gain. The record supplies the
+reference percentages, baseline measurements, labels and source links.
+Check that every scenario falls within the supplied table. The slider changes
+only the local display. The final milestone has no assigned age.
 
 ## Verification
 

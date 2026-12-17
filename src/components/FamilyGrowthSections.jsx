@@ -29,7 +29,7 @@ function Overview({ record }) {
 }
 
 function Timeline({ record }) {
-  return <section className="growth-card"><h2>The story so far</h2><Note>{record.timelineNote}</Note><ol className="growth-timeline">{record.timeline.map(item => <li key={item.title}><div className="growth-date">{item.date}</div><div><span className="growth-badge">{item.status}</span><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ol></section>;
+  return <section className="growth-card"><h2>The story so far</h2><Note>{record.timelineNote}</Note><ol className="growth-timeline">{record.timeline.map(item => <li key={item.title}><div className="growth-date">{item.date}</div><div><span className="growth-badge">{item.status}</span><h3>{item.title}</h3><p>{item.text}</p>{item.url && <a href={item.url} target="_blank" rel="noreferrer">Consultant profile ↗</a>}</div></li>)}</ol></section>;
 }
 
 function Measurements({ record }) {
