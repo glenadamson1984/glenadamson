@@ -9,7 +9,8 @@ export default function OcheCrewFeature({ full = false }) {
       <h2>Oche<span>Crew</span></h2>
       <p>When I played online darts, finding a time to play took more messages than I’d expected. I built OcheCrew to show players across Ireland when they’re both free.</p>
       {full && <p>I wanted someone in Portadown to be able to join even if they were the first player in Armagh. In the Introduction League, you can play a welcome leg with an admin and, once approved, get paired with someone from any of the 32 counties.</p>}
-      {full && <p>Each weekly fixture has its own chat. If plans change, you can suggest a new time and keep the original booking until your opponent agrees.</p>}
+      {full && <p>I kept the chat, booking and score together for each fixture. If you suggest a new time, the original booking stands until your opponent agrees. Once you both confirm the result, it goes into your weekly record.</p>}
+      <p>I’m inviting players to join the free pilot. The first 30 eligible players get <a href="https://ochecrew.ie/membership.html">six months of Pro ↗</a>. Waiting for your first opponent won’t use up that time.</p>
       <div className="oc-actions">
         <a href="https://ochecrew.ie/">Visit OcheCrew ↗</a>
         {full ? <a href="https://ochecrew.ie/darts-practice.html">Try the county challenge ↗</a> : <Link href="/portfolio#ochecrew">View screenshots →</Link>}
