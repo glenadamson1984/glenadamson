@@ -1,6 +1,6 @@
 # Private Growth record
 
-`/growth` appears in the authenticated admin workspace. It requires both the
+The private workspace lives at https://growth.glenadamson.co.uk/ with a shortcut in the portfolio admin area. The old /growth route redirects there. Cookies are host-only, so sign in on the Growth host. It requires both the
 existing admin session and an independent Growth password. Health data is read
 only on the server, after both sessions are verified. The JSON export uses the
 same checks. Responses are private/no-store and excluded from indexing.

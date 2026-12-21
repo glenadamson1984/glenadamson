@@ -1,9 +1,8 @@
 import Head from 'next/head';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+
 import { useState, useEffect, useRef } from 'react';
-import SiteHeader from '../src/components/SiteHeader';
-import SiteFooter from '../src/components/SiteFooter';
+
 import FamilyGrowthSections, { FamilyGrowthMetrics } from '../src/components/FamilyGrowthSections';
 import BoneAgeScenarios from '../src/components/BoneAgeScenarios';
 import { heightLabel, midpoint } from '../src/lib/growth.mjs';
@@ -48,7 +47,7 @@ function Unlock({ configured, unavailable }) {
       <button className="growth-primary" disabled={busy}>{busy ? 'Unlocking…' : 'Unlock Growth →'}</button>
       {error && <p role="alert">{error}</p>}
     </form>}
-    <Link href="/admin">← Admin workspace</Link>
+    <a href="https://www.glenadamson.co.uk/admin">← Admin workspace</a>
   </section>;
 }
 function Note({ children }) { return <p className="growth-note">{children}</p>; }
@@ -125,7 +124,7 @@ export default function Growth({ record, configured, unavailable, expires }) {
   function chooseProfile(next) { setProfile(next); setTab('Overview'); setNotice(''); }
   return <div className="personal-site growth-site">
     <Head><title>Growth | Private workspace</title><meta name="robots" content="noindex,nofollow,noarchive" key="robots"/><meta name="referrer" content="no-referrer"/></Head>
-    <SiteHeader active="growth"/>
+
     <main className="growth-main">
       {!content ? <Unlock configured={configured} unavailable={unavailable}/> : <>
         <SessionExpiry expires={expires} onExpire={() => { setLoadedRecord(null); setLocked(true); window.location.replace('/growth'); }}/>
@@ -141,7 +140,7 @@ export default function Growth({ record, configured, unavailable, expires }) {
         <div aria-live="polite" key={profile}><Panel record={activeRecord} tab={tab}/></div>
         <p className="growth-footnote">Private family record · Last consolidated {content.updated} · Measurements, recollections and assumptions are labelled. No treatment decision is made by this dashboard.</p>
       </>}
-    </main><SiteFooter/>
+    </main>
   </div>;
 }
 
