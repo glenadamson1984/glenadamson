@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import ProductShell from '../src/components/ProductShell';
 export default function PixelMe(){const [source,setSource]=useState(null),[size,setSize]=useState(64),[palette,setPalette]=useState('original'),[error,setError]=useState(''),[busy,setBusy]=useState(false);const [compare,setCompare]=useState(false);
+const [previous,setPrevious]=useState(null);
 const [exportScale,setExportScale]=useState(1);
 const grid=useRef(null),original=useRef(null),canvas=useRef(null),input=useRef(null),job=useRef(0);useEffect(()=>()=>{job.current++;},[]);
 const gridHeight=source?Math.max(1,Math.round(size*source.height/source.width)):0;
@@ -20,6 +21,7 @@ async function choose(file){
   const id=++job.current;
   setError('');
   setCompare(false);
+  if(source) setPrevious(source);
   setSource(null);
   setBusy(true);
   try{
@@ -33,7 +35,7 @@ async function choose(file){
       if(image.width*image.height>25000000 || image.width<1 || image.height<1 ||
         Math.max(image.width/image.height,image.height/image.width)>10)
         throw Error('Choose an image up to 25 megapixels with an aspect ratio below 10:1.');
-      if(id===job.current) setSource(image);
+      if(id===job.current){setSource(image);setPrevious(null);}
     }finally{
       URL.revokeObjectURL(url);
     }
@@ -46,7 +48,13 @@ async function choose(file){
     if(id===job.current) setBusy(false);
   }
 }
-function reset(){job.current++;setExportScale(1);setCompare(false);setSource(null);setSize(64);setPalette('original');setError('');setBusy(false);if(input.current)input.current.value='';}
+function restore(){
+  setSource(previous);
+  setPrevious(null);
+  setError('');
+  input.current.focus();
+}
+function reset(){setPrevious(null);job.current++;setExportScale(1);setCompare(false);setSource(null);setSize(64);setPalette('original');setError('');setBusy(false);if(input.current)input.current.value='';}
 function download(compact=false){
   const id=job.current;
   let target=compact?grid.current:canvas.current;
@@ -69,7 +77,9 @@ return <ProductShell name="Pixel Me" kind="pixel"><section className="product-wr
   </select>
   <button type="button" className="product-outline" onClick={()=>download(true)}>Download grid PNG · {size*scaleFactor} × {gridHeight*scaleFactor}</button>
   <p className="product-small">Choose 1× to edit individual pixels. Larger sizes keep sharp edges and the same level of detail.</p>
-</>}<button className="product-outline" onClick={reset}>Reset studio</button>{busy&&<p role="status">Opening image…</p>}{error&&<p className="pixel-error" role="alert">{error}</p>}</div><div className="pixel-canvas">{source?<>
+</>}<button className="product-outline" onClick={reset}>Reset studio</button>{busy&&<p role="status">Opening image…</p>}{error&&<p className="pixel-error" role="alert">{error}</p>}
+{error && previous && !busy && <button type="button" className="product-outline" onClick={restore}>Restore previous image</button>}
+</div><div className="pixel-canvas">{source?<>
   <button type="button" className="product-outline" onClick={()=>setCompare(!compare)}>
     {compare?'Show pixel art':'Show original'}
   </button>
