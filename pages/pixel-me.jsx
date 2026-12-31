@@ -54,7 +54,14 @@ function restore(){
   setError('');
   input.current.focus();
 }
-function reset(){setPrevious(null);job.current++;setExportScale(1);setCompare(false);setSource(null);setSize(64);setPalette('original');setError('');setBusy(false);if(input.current)input.current.value='';}
+function resetSettings(){
+  setExportScale(1);
+  setCompare(false);
+  setSize(64);
+  setPalette('original');
+  setError('');
+}
+function reset(){resetSettings();setPrevious(null);job.current++;setSource(null);setBusy(false);if(input.current)input.current.value='';}
 function download(compact=false){
   const id=job.current;
   let target=compact?grid.current:canvas.current;
@@ -77,6 +84,7 @@ return <ProductShell name="Pixel Me" kind="pixel"><section className="product-wr
   </select>
   <button type="button" className="product-outline" onClick={()=>download(true)}>Download grid PNG · {size*scaleFactor} × {gridHeight*scaleFactor}</button>
   <p className="product-small">Choose 1× to edit individual pixels. Larger sizes keep sharp edges and the same level of detail.</p>
+  <button type="button" className="product-outline" onClick={resetSettings}>Reset settings and keep photo</button>
 </>}<button className="product-outline" onClick={reset}>Reset studio</button>{busy&&<p role="status">Opening image…</p>}{error&&<p className="pixel-error" role="alert">{error}</p>}
 {error && previous && !busy && <button type="button" className="product-outline" onClick={restore}>Restore previous image</button>}
 </div><div className="pixel-canvas">{source?<>
