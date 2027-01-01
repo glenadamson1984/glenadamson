@@ -1,21 +1,34 @@
 import {useEffect,useRef,useState} from 'react';
 import ProductShell from '../src/components/ProductShell';
+function drawPhoto(ctx,source,turns){
+  const {width,height}=ctx.canvas;
+  const w=turns%2?height:width,h=turns%2?width:height;
+  ctx.save();
+  ctx.translate(width/2,height/2);
+  ctx.rotate(turns*Math.PI/2);
+  ctx.drawImage(source,-w/2,-h/2,w,h);
+  ctx.restore();
+}
+
 export default function PixelMe(){const [source,setSource]=useState(null),[size,setSize]=useState(64),[palette,setPalette]=useState('original'),[error,setError]=useState(''),[busy,setBusy]=useState(false);const [compare,setCompare]=useState(false);
 const [beforeReset,setBeforeReset]=useState(null);
 const [previous,setPrevious]=useState(null);
 const [exportScale,setExportScale]=useState(1);
 const grid=useRef(null),original=useRef(null),canvas=useRef(null),input=useRef(null),job=useRef(0);useEffect(()=>()=>{job.current++;},[]);
-const gridHeight=source?Math.max(1,Math.round(size*source.height/source.width)):0;
+const [turns,setTurns]=useState(0);
+const width=turns%2?source?.height:source?.width;
+const height=turns%2?source?.width:source?.height;
+const gridHeight=source?Math.max(1,Math.round(size*height/width)):0;
 const scales=[1,2,4,8].filter(n=>Math.max(size,gridHeight)*n<=4096);
 const scaleFactor=Math.min(exportScale,scales.at(-1));
-useEffect(()=>{grid.current=null;if(!source||!canvas.current)return;const output=canvas.current;const w=source.width,h=source.height;const scale=Math.min(1,1400/Math.max(w,h));output.width=Math.round(w*scale);output.height=Math.round(h*scale);const small=document.createElement('canvas');small.width=Number(size);small.height=gridHeight;const ctx=small.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,small.width,small.height);if(palette!=='original'){const pixels=ctx.getImageData(0,0,small.width,small.height);const colours=palette==='mint'?[[21,28,26],[40,79,68],[99,164,133],[196,237,205],[246,248,240]]:[[25,22,30],[91,38,66],[177,52,109],[239,105,159],[255,225,235]];for(let i=0;i<pixels.data.length;i+=4){const brightness=(pixels.data[i]*.2126+pixels.data[i+1]*.7152+pixels.data[i+2]*.0722)/255;const colour=colours[Math.min(4,Math.floor(brightness*5))];[pixels.data[i],pixels.data[i+1],pixels.data[i+2]]=colour;}ctx.putImageData(pixels,0,0);}const out=output.getContext('2d');out.imageSmoothingEnabled=false;out.clearRect(0,0,output.width,output.height);out.drawImage(small,0,0,output.width,output.height);grid.current=small;},[source,size,palette,gridHeight]);
+useEffect(()=>{grid.current=null;if(!source||!canvas.current)return;const output=canvas.current;const w=width,h=height;const scale=Math.min(1,1400/Math.max(w,h));output.width=Math.round(w*scale);output.height=Math.round(h*scale);const small=document.createElement('canvas');small.width=Number(size);small.height=gridHeight;const ctx=small.getContext('2d',{willReadFrequently:true});drawPhoto(ctx,source,turns);if(palette!=='original'){const pixels=ctx.getImageData(0,0,small.width,small.height);const colours=palette==='mint'?[[21,28,26],[40,79,68],[99,164,133],[196,237,205],[246,248,240]]:[[25,22,30],[91,38,66],[177,52,109],[239,105,159],[255,225,235]];for(let i=0;i<pixels.data.length;i+=4){const brightness=(pixels.data[i]*.2126+pixels.data[i+1]*.7152+pixels.data[i+2]*.0722)/255;const colour=colours[Math.min(4,Math.floor(brightness*5))];[pixels.data[i],pixels.data[i+1],pixels.data[i+2]]=colour;}ctx.putImageData(pixels,0,0);}const out=output.getContext('2d');out.imageSmoothingEnabled=false;out.clearRect(0,0,output.width,output.height);out.drawImage(small,0,0,output.width,output.height);grid.current=small;},[source,size,palette,gridHeight,turns,width,height]);
 useEffect(()=>{
   if(!compare || !source || !original.current) return;
   const preview=original.current;
   preview.width=canvas.current.width;
   preview.height=canvas.current.height;
-  preview.getContext('2d').drawImage(source,0,0,preview.width,preview.height);
-},[compare,source]);
+  drawPhoto(preview.getContext('2d'),source,turns);
+},[compare,source,turns]);
 
 async function choose(file){
   if(!file) return;
@@ -37,7 +50,7 @@ async function choose(file){
       if(image.width*image.height>25000000 || image.width<1 || image.height<1 ||
         Math.max(image.width/image.height,image.height/image.width)>10)
         throw Error('Choose an image up to 25 megapixels with an aspect ratio below 10:1.');
-      if(id===job.current){setSource(image);setPrevious(null);}
+      if(id===job.current){setTurns(0);setSource(image);setPrevious(null);}
     }finally{
       URL.revokeObjectURL(url);
     }
@@ -57,6 +70,7 @@ function restore(){
   input.current.focus();
 }
 function resetSettings(){
+  setTurns(0);
   setExportScale(1);
   setCompare(false);
   setSize(64);
@@ -65,6 +79,7 @@ function resetSettings(){
 }
 function toggleSettings(){
   if(beforeReset){
+    setTurns(beforeReset.turns);
     setSize(beforeReset.size);
     setPalette(beforeReset.palette);
     setExportScale(beforeReset.exportScale);
@@ -72,7 +87,7 @@ function toggleSettings(){
     setBeforeReset(null);
     setError('');
   }else{
-    setBeforeReset({size,palette,exportScale,compare});
+    setBeforeReset({size,palette,exportScale,compare,turns});
     resetSettings();
   }
 }
@@ -135,10 +150,11 @@ return <ProductShell name="Pixel Me" kind="pixel"><section className="product-wr
 </>}<button className="product-outline" onClick={reset}>Reset studio</button>{busy&&<p role="status">Opening image…</p>}{error&&<p className="pixel-error" role="alert">{error}</p>}
 {error && previous && !busy && <button type="button" className="product-outline" onClick={restore}>Restore previous image</button>}
 </div><div className="pixel-canvas">{source?<>
+  <button type="button" className="product-outline" onClick={()=>{setBeforeReset(null);setTurns((turns+1)%4);}}>Rotate right 90°</button>
   <button type="button" className="product-outline" onClick={()=>setCompare(!compare)}>
     {compare?'Show pixel art':'Show original'}
   </button>
-  <span className="product-small" role="status">{compare?'Original image':'Pixel art preview'}</span>
+  <span className="product-small" role="status">{compare?'Original image':'Pixel art preview'}{turns>0 && ' · Rotated '+turns*90+'°'}</span>
   <canvas ref={canvas} style={{display:compare?'none':'block'}} aria-label="Your pixel art preview"/>
   {compare && <canvas ref={original} aria-label="Your original image"/>}
 </>:<div className="pixel-empty"><strong aria-hidden="true">▪ ▪ ▪</strong><h2>A few pixels.<br/>A fresh perspective.</h2><p>Choose a photo to begin.</p></div>}</div></section></ProductShell>;}
