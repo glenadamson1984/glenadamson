@@ -61,7 +61,18 @@ function resetSettings(){
   setPalette('original');
   setError('');
 }
-function reset(){resetSettings();setPrevious(null);job.current++;setSource(null);setBusy(false);if(input.current)input.current.value='';}
+function reset(){
+  if((source||previous||busy) && !window.confirm('Remove the photo and reset all studio settings?')) return;
+  resetSettings();
+  setPrevious(null);
+  job.current++;
+  setSource(null);
+  setBusy(false);
+  if(input.current){
+    input.current.value='';
+    input.current.focus();
+  }
+}
 function download(compact=false){
   const id=job.current;
   let target=compact?grid.current:canvas.current;
