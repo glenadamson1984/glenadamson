@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import ProductShell from '../src/components/ProductShell';
 export default function PixelMe(){const [source,setSource]=useState(null),[size,setSize]=useState(64),[palette,setPalette]=useState('original'),[error,setError]=useState(''),[busy,setBusy]=useState(false);const [compare,setCompare]=useState(false);
+const [beforeReset,setBeforeReset]=useState(null);
 const [previous,setPrevious]=useState(null);
 const [exportScale,setExportScale]=useState(1);
 const grid=useRef(null),original=useRef(null),canvas=useRef(null),input=useRef(null),job=useRef(0);useEffect(()=>()=>{job.current++;},[]);
@@ -18,6 +19,7 @@ useEffect(()=>{
 
 async function choose(file){
   if(!file) return;
+  setBeforeReset(null);
   const id=++job.current;
   setError('');
   setCompare(false);
@@ -61,8 +63,22 @@ function resetSettings(){
   setPalette('original');
   setError('');
 }
+function toggleSettings(){
+  if(beforeReset){
+    setSize(beforeReset.size);
+    setPalette(beforeReset.palette);
+    setExportScale(beforeReset.exportScale);
+    setCompare(beforeReset.compare);
+    setBeforeReset(null);
+    setError('');
+  }else{
+    setBeforeReset({size,palette,exportScale,compare});
+    resetSettings();
+  }
+}
 function reset(){
   if((source||previous||busy) && !window.confirm('Remove the photo and reset all studio settings?')) return;
+  setBeforeReset(null);
   resetSettings();
   setPrevious(null);
   job.current++;
@@ -107,15 +123,15 @@ function download(compact=false){
     },'image/png');
   }catch{failed();}
 }
-return <ProductShell name="Pixel Me" kind="pixel"><section className="product-wrap pixel-hero"><span className="product-eyebrow">A SMALL CREATIVE TOOL BY MODERN SOFTWARE</span><h1>Less detail.<br/><em>More character.</em></h1><p>Turn a photo into pixel art. Keep its colours or try our pink and mint palettes, then download your PNG.</p><p id="how" className="product-small">Everything happens in your browser. Your image is not uploaded or saved to a server. No account needed. This is a pixel filter, not an AI portrait generator.</p></section><section id="studio" className="product-wrap pixel-studio"><div className="pixel-controls"><label htmlFor="pixel-file">Choose your image</label><input ref={input} id="pixel-file" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>choose(e.target.files?.[0])}/><p className="product-small">PNG, JPEG or WebP · up to 12 MB / 25 megapixels.</p><label htmlFor="pixel-size">Detail: {size} pixels across</label><input id="pixel-size" type="range" min="16" max="160" step="8" value={size} onChange={e=>{setCompare(false);setSize(Number(e.target.value));}}/><label htmlFor="pixel-palette">Colour palette</label><select id="pixel-palette" value={palette} onChange={e=>{setCompare(false);setPalette(e.target.value);}}><option value="original">Original colours</option><option value="pink">Modern pink</option><option value="mint">Modern mint</option></select><button className="product-button" disabled={!source||busy} onClick={()=>download()}>Download pixel art PNG</button>
+return <ProductShell name="Pixel Me" kind="pixel"><section className="product-wrap pixel-hero"><span className="product-eyebrow">A SMALL CREATIVE TOOL BY MODERN SOFTWARE</span><h1>Less detail.<br/><em>More character.</em></h1><p>Turn a photo into pixel art. Keep its colours or try our pink and mint palettes, then download your PNG.</p><p id="how" className="product-small">Everything happens in your browser. Your image is not uploaded or saved to a server. No account needed. This is a pixel filter, not an AI portrait generator.</p></section><section id="studio" className="product-wrap pixel-studio"><div className="pixel-controls"><label htmlFor="pixel-file">Choose your image</label><input ref={input} id="pixel-file" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>choose(e.target.files?.[0])}/><p className="product-small">PNG, JPEG or WebP · up to 12 MB / 25 megapixels.</p><label htmlFor="pixel-size">Detail: {size} pixels across</label><input id="pixel-size" type="range" min="16" max="160" step="8" value={size} onChange={e=>{setBeforeReset(null);setCompare(false);setSize(Number(e.target.value));}}/><label htmlFor="pixel-palette">Colour palette</label><select id="pixel-palette" value={palette} onChange={e=>{setBeforeReset(null);setCompare(false);setPalette(e.target.value);}}><option value="original">Original colours</option><option value="pink">Modern pink</option><option value="mint">Modern mint</option></select><button className="product-button" disabled={!source||busy} onClick={()=>download()}>Download pixel art PNG</button>
 {source&&<>
   <label htmlFor="grid-scale">Grid export size</label>
-  <select id="grid-scale" value={scaleFactor} onChange={e=>setExportScale(Number(e.target.value))}>
+  <select id="grid-scale" value={scaleFactor} onChange={e=>{setBeforeReset(null);setExportScale(Number(e.target.value));}}>
     {scales.map(n=><option key={n} value={n}>{n}× · {size*n} × {gridHeight*n} px</option>)}
   </select>
   <button type="button" className="product-outline" onClick={()=>download(true)}>Download grid PNG · {size*scaleFactor} × {gridHeight*scaleFactor}</button>
   <p className="product-small">Choose 1× to edit individual pixels. Larger sizes keep sharp edges and the same level of detail.</p>
-  <button type="button" className="product-outline" onClick={resetSettings}>Reset settings and keep photo</button>
+  <button type="button" className="product-outline" onClick={toggleSettings}>{beforeReset?"Undo settings reset":"Reset settings and keep photo"}</button>
 </>}<button className="product-outline" onClick={reset}>Reset studio</button>{busy&&<p role="status">Opening image…</p>}{error&&<p className="pixel-error" role="alert">{error}</p>}
 {error && previous && !busy && <button type="button" className="product-outline" onClick={restore}>Restore previous image</button>}
 </div><div className="pixel-canvas">{source?<>
