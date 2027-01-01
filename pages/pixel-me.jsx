@@ -86,7 +86,27 @@ function download(compact=false){
     context.drawImage(target,0,0,scaled.width,scaled.height);
     target=scaled;
   }
-  target?.toBlob(blob=>{if(id!==job.current)return;if(!blob){setError('The image could not be exported. Please try again.');return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=compact?'pixel-me-'+target.width+'x'+target.height+'.png':'pixel-me.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);},'image/png');}
+  function failed(){
+    if(id===job.current) setError('The image could not be exported. Please try again.');
+  }
+  if(!target) return failed();
+  const filename=compact?'pixel-me-'+target.width+'x'+target.height+'.png':'pixel-me.png';
+  try{
+    target.toBlob(blob=>{
+      if(id!==job.current)return;
+      if(!blob)return failed();
+      try{
+        const url=URL.createObjectURL(blob);
+        setTimeout(()=>URL.revokeObjectURL(url),10000);
+        const link=document.createElement('a');
+        link.href=url;
+        link.download=filename;
+        link.click();
+        setError('');
+      }catch{failed();}
+    },'image/png');
+  }catch{failed();}
+}
 return <ProductShell name="Pixel Me" kind="pixel"><section className="product-wrap pixel-hero"><span className="product-eyebrow">A SMALL CREATIVE TOOL BY MODERN SOFTWARE</span><h1>Less detail.<br/><em>More character.</em></h1><p>Turn a photo into pixel art. Keep its colours or try our pink and mint palettes, then download your PNG.</p><p id="how" className="product-small">Everything happens in your browser. Your image is not uploaded or saved to a server. No account needed. This is a pixel filter, not an AI portrait generator.</p></section><section id="studio" className="product-wrap pixel-studio"><div className="pixel-controls"><label htmlFor="pixel-file">Choose your image</label><input ref={input} id="pixel-file" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>choose(e.target.files?.[0])}/><p className="product-small">PNG, JPEG or WebP · up to 12 MB / 25 megapixels.</p><label htmlFor="pixel-size">Detail: {size} pixels across</label><input id="pixel-size" type="range" min="16" max="160" step="8" value={size} onChange={e=>{setCompare(false);setSize(Number(e.target.value));}}/><label htmlFor="pixel-palette">Colour palette</label><select id="pixel-palette" value={palette} onChange={e=>{setCompare(false);setPalette(e.target.value);}}><option value="original">Original colours</option><option value="pink">Modern pink</option><option value="mint">Modern mint</option></select><button className="product-button" disabled={!source||busy} onClick={()=>download()}>Download pixel art PNG</button>
 {source&&<>
   <label htmlFor="grid-scale">Grid export size</label>
