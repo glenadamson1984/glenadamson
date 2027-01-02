@@ -161,6 +161,7 @@ return <ProductShell name="Pixel Me" kind="pixel"><section className="product-wr
   <div className="pixel-rotation" role="group" aria-label="Rotate photo">
     <button type="button" className="product-outline" onClick={()=>rotate(-1)}>Rotate left 90°</button>
     <button type="button" className="product-outline" onClick={()=>rotate(1)}>Rotate right 90°</button>
+    <button type="button" className="product-outline" disabled={!turns} onClick={()=>rotate(-turns)}>Reset rotation</button>
   </div>
   <button type="button" className="product-outline" onClick={()=>setCompare(!compare)}>
     {compare?'Show pixel art':'Show original'}
