@@ -5,3 +5,5 @@
 .pixel-canvas .product-outline { min-height: 44px; }
 .pixel-canvas .product-small { margin: 0; }
 .pixel-canvas canvas { object-fit: contain; }
+
+.pixel-rotation { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

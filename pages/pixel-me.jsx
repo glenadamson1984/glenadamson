@@ -73,6 +73,10 @@ function restore(){
   setError('');
   input.current.focus();
 }
+function rotate(delta){
+  setBeforeReset(null);
+  setTurns(current=>(current+delta+4)%4);
+}
 function resetSettings(){
   setTurns(0);
   setExportScale(1);
@@ -154,11 +158,14 @@ return <ProductShell name="Pixel Me" kind="pixel"><section className="product-wr
 </>}<button className="product-outline" onClick={reset}>Reset studio</button>{busy&&<p role="status">Opening image…</p>}{error&&<p className="pixel-error" role="alert">{error}</p>}
 {error && previous && !busy && <button type="button" className="product-outline" onClick={restore}>Restore previous image</button>}
 </div><div className="pixel-canvas">{source?<>
-  <button type="button" className="product-outline" onClick={()=>{setBeforeReset(null);setTurns((turns+1)%4);}}>Rotate right 90°</button>
+  <div className="pixel-rotation" role="group" aria-label="Rotate photo">
+    <button type="button" className="product-outline" onClick={()=>rotate(-1)}>Rotate left 90°</button>
+    <button type="button" className="product-outline" onClick={()=>rotate(1)}>Rotate right 90°</button>
+  </div>
   <button type="button" className="product-outline" onClick={()=>setCompare(!compare)}>
     {compare?'Show pixel art':'Show original'}
   </button>
-  <span className="product-small" role="status">{compare?'Original image':'Pixel art preview'}{turns>0 && ' · Rotated '+turns*90+'°'}</span>
+  <span className="product-small" role="status">{compare?'Original image':'Pixel art preview'}{turns>0 && ' · Rotated '+['','90° right','180°','90° left'][turns]}</span>
   <canvas ref={canvas} style={{display:compare?'none':'block'}} aria-label="Your pixel art preview"/>
   {compare && <canvas ref={original} aria-label="Your original image"/>}
 </>:<div className="pixel-empty"><strong aria-hidden="true">▪ ▪ ▪</strong><h2>A few pixels.<br/>A fresh perspective.</h2><p>Choose a photo to begin.</p></div>}</div></section></ProductShell>;}
