@@ -32,10 +32,8 @@ useEffect(()=>{
 
 async function choose(file){
   if(!file) return;
-  setBeforeReset(null);
   const id=++job.current;
   setError('');
-  setCompare(false);
   if(source) setPrevious(source);
   setSource(null);
   setBusy(true);
@@ -50,7 +48,13 @@ async function choose(file){
       if(image.width*image.height>25000000 || image.width<1 || image.height<1 ||
         Math.max(image.width/image.height,image.height/image.width)>10)
         throw Error('Choose an image up to 25 megapixels with an aspect ratio below 10:1.');
-      if(id===job.current){setTurns(0);setSource(image);setPrevious(null);}
+      if(id===job.current){
+        setBeforeReset(null);
+        setCompare(false);
+        setTurns(0);
+        setSource(image);
+        setPrevious(null);
+      }
     }finally{
       URL.revokeObjectURL(url);
     }
